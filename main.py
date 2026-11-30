@@ -51,6 +51,12 @@ def main() -> int:
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(line)
     os.chmod(path, 0o644)
+    # Read-back check: re-read the written file and confirm it is exactly
+    # the entry line — catches partial writes, encoding drift, or a path
+    # collision with stale content before the run is considered done.
+    with open(path, "r", encoding="utf-8", newline="\n") as handle:
+        written = handle.read()
+    assert written == line, "read-back mismatch: written file != entry line"
     return 0
 
 
